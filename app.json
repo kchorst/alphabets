@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "alphabets",
+    "slug": "alphabets",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.kchorst.alphabets"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dbbab2ab-9bce-44de-b729-ee04b772f4fe"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
