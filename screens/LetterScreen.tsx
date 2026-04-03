@@ -5,18 +5,23 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { allAlphabets } from '../data/alphabets'; // Import the alphabets data
+import type { RootStackParamList } from '../App';
 
 // Define the parameters this screen can receive
 type LetterScreenRouteParams = {
   alphabet?: string; // Optional alphabet name (e.g., 'armenian', 'cyrillic', 'hebrew')
   initialIndex?: number; // Optional index to start from, -1 for random
+  themeColor?: string;
 };
 
 const LetterScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
-  const { alphabet, initialIndex } = route.params as LetterScreenRouteParams || {};
+  const { alphabet, initialIndex, themeColor } = route.params as LetterScreenRouteParams || {};
+
+  const resolvedThemeColor = themeColor || '#007bff';
 
   // Filter letters based on the selected alphabet, or flatten all if no alphabet is selected
   const filteredLetters = useMemo(() => {
@@ -33,6 +38,7 @@ const LetterScreen: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   // State to manage the currently displayed form (e.g., uppercase, lowercase, or base)
   const [displayForm, setDisplayForm] = useState('');
+  const [activeAlphabet, setActiveAlphabet] = useState('');
 
   // Generate Japanese equivalent map only once
   const japaneseEquivalents = useMemo(() => {
@@ -60,6 +66,7 @@ const LetterScreen: React.FC = () => {
     if (filteredLetters.length === 0) {
       setCurrentIndex(0); // Reset index if no letters available
       setDisplayForm(''); // Clear display form
+      setActiveAlphabet(alphabet || '');
       return;
     }
 
@@ -72,24 +79,18 @@ const LetterScreen: React.FC = () => {
     setCurrentIndex(resolvedIndex);
     // Initialize display form with the primary letter when the current letter changes
     setDisplayForm(filteredLetters[resolvedIndex]?.letter || '');
+    setActiveAlphabet(alphabet || '');
   }, [initialIndex, filteredLetters]);
 
   // Update display form if currentLetter changes (e.g., via Next/Previous)
   useEffect(() => {
     if (filteredLetters.length > 0 && currentIndex < filteredLetters.length) {
       setDisplayForm(filteredLetters[currentIndex].letter);
+      setActiveAlphabet(alphabet || '');
     }
-  }, [currentIndex, filteredLetters]);
-
+  }, [currentIndex, filteredLetters, alphabet]);
 
   const currentLetterData = filteredLetters[currentIndex];
-
-  // --- CONSOLE.LOGS FOR DEBUGGING (Added/Adjusted) ---
-  console.log('LetterScreen received alphabet param:', alphabet);
-  console.log('LetterScreen current displayed letter (displayForm):', displayForm);
-  console.log('LetterScreen currentLetterData.script:', currentLetterData?.script);
-  console.log('LetterScreen total filtered letters:', filteredLetters.length);
-  // --- END CONSOLE.LOGS ---
 
   // --- Button Handlers ---
   const handleNext = () => {
@@ -128,20 +129,20 @@ const LetterScreen: React.FC = () => {
     const equivalent = japaneseEquivalents.get(displayForm);
     if (equivalent) {
       setDisplayForm(equivalent.equivalent);
+      setActiveAlphabet(equivalent.script);
     }
   };
 
   const handleListWords = () => {
     // IMPORTANT FIX: Use 'alphabet' and 'letter' as parameter names
     // to match what WordListScreen expects.
-    if (currentLetterData && alphabet && displayForm) {
-      console.log(`Navigating to WordList with: alphabet='${alphabet}', letter='${displayForm}'`);
+    if (currentLetterData && activeAlphabet && displayForm) {
       navigation.navigate('WordList', {
-        alphabet: alphabet,     // Use 'alphabet'
+        alphabet: activeAlphabet,     // Use 'alphabet'
         letter: displayForm,    // Use 'letter' (which is the currently displayed form)
+        themeColor: resolvedThemeColor,
       });
     } else {
-      console.warn('Cannot list words: Required data (currentLetterData, alphabet, or displayForm) is missing.');
       Alert.alert('Navigation Error', 'Could not retrieve data to list words. Please try again.');
     }
   };
@@ -173,35 +174,35 @@ const LetterScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.letterText}>{displayForm}</Text>
-      <Text style={styles.pronunciationText}>({currentLetterData.pronunciation})</Text>
+      <Text style={[styles.letterText, { color: resolvedThemeColor }]}>{displayForm}</Text>
+      <Text style={[styles.pronunciationText, { color: '#cfcfcf' }]}>({currentLetterData.pronunciation})</Text>
 
       <View style={styles.actionButtons}>
         {showCaseToggle && (
-          <TouchableOpacity style={styles.actionButton} onPress={handleToggleCase}>
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: resolvedThemeColor }]} onPress={handleToggleCase}>
             <Text style={styles.actionButtonText}>Upper/Lower</Text>
           </TouchableOpacity>
         )}
         {showJapaneseToggle && (
-          <TouchableOpacity style={styles.actionButton} onPress={handleToggleJapaneseScript}>
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: resolvedThemeColor }]} onPress={handleToggleJapaneseScript}>
             <Text style={styles.actionButtonText}>かな/カナ</Text>
           </TouchableOpacity>
         )}
       </View>
 
       <View style={styles.navigationButtons}>
-        <TouchableOpacity style={styles.navButton} onPress={handlePrevious} disabled={filteredLetters.length <= 1}>
+        <TouchableOpacity style={[styles.navButton, { backgroundColor: resolvedThemeColor }]} onPress={handlePrevious} disabled={filteredLetters.length <= 1}>
           <Text style={styles.navButtonText}>Previous</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.navButton} onPress={handleRandom} disabled={filteredLetters.length <= 1}>
+        <TouchableOpacity style={[styles.navButton, { backgroundColor: resolvedThemeColor }]} onPress={handleRandom} disabled={filteredLetters.length <= 1}>
           <Text style={styles.navButtonText}>RND</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.navButton} onPress={handleNext} disabled={filteredLetters.length <= 1}>
+        <TouchableOpacity style={[styles.navButton, { backgroundColor: resolvedThemeColor }]} onPress={handleNext} disabled={filteredLetters.length <= 1}>
           <Text style={styles.navButtonText}>Next</Text>
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity style={styles.listWordsButton} onPress={handleListWords}>
+      <TouchableOpacity style={[styles.listWordsButton, { backgroundColor: resolvedThemeColor }]} onPress={handleListWords}>
         <Text style={styles.listWordsButtonText}>List Words</Text>
       </TouchableOpacity>
     </View>
@@ -211,35 +212,36 @@ const LetterScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'center',
-    backgroundColor: '#f0f4f8',
-    padding: 20,
+    backgroundColor: '#000',
+    padding: 12,
+    paddingTop: 20,
   },
   letterText: {
     fontSize: 200, // Increased font size
     fontWeight: 'bold',
-    color: '#007bff',
-    marginBottom: 10,
-    lineHeight: 200 * 1.1, // Adjust line height for very large fonts
+    marginBottom: 0,
+    lineHeight: 200 * 1.2, // Adjust line height for very large fonts
     textAlign: 'center',
     paddingHorizontal: 10, // Add some padding to prevent clipping of wide characters
+    paddingTop: 12,
+    paddingBottom: 12,
+    includeFontPadding: true,
   },
   pronunciationText: {
     fontSize: 28,
     fontStyle: 'italic',
-    color: '#666',
-    marginBottom: 40,
+    marginBottom: 16,
   },
   actionButtons: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 12,
     width: '100%',
     flexWrap: 'wrap', // Allow buttons to wrap if too many
   },
   actionButton: {
-    backgroundColor: '#17a2b8', // Info blue
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
@@ -255,11 +257,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    marginBottom: 30,
+    marginBottom: 16,
     paddingHorizontal: 10, // Reduced padding for 3 buttons
   },
   navButton: {
-    backgroundColor: '#6c757d',
     paddingVertical: 12,
     paddingHorizontal: 18, // Adjusted padding for 3 buttons
     borderRadius: 8,
@@ -273,11 +274,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   listWordsButton: {
-    backgroundColor: '#28a745', // Success green
     paddingVertical: 15,
     paddingHorizontal: 30,
     borderRadius: 10,
-    marginTop: 20,
+    marginTop: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,

@@ -11,9 +11,9 @@ import WordListScreen from './screens/WordListScreen';
 
 export type RootStackParamList = {
   AlphabetSelect: undefined;
-  ModeSelect: { alphabet: string };
-  LetterList: { alphabet: string; initialIndex: number };
-  WordList: { alphabet: string; letter: string };
+  ModeSelect: { alphabet: string; themeColor: string };
+  LetterList: { alphabet: string; initialIndex: number; themeColor: string };
+  WordList: { alphabet: string; letter: string; themeColor: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

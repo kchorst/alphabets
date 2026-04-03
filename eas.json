@@ -4,7 +4,6 @@
       "android": {
         "buildType": "apk",
         "env": {
-          /* Put any environment variables here as key-value pairs, no comments allowed */
         }
       }
     }

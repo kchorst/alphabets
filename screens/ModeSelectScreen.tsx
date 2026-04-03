@@ -6,27 +6,30 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../App';
 
 // Define the parameters this screen can receive
 type ModeSelectScreenRouteParams = {
   alphabet: string; // The selected alphabet name (e.g., 'armenian', 'cyrillic')
+  themeColor: string;
 };
 
 const ModeSelectScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
-  const { alphabet } = route.params as ModeSelectScreenRouteParams; // Get the alphabet parameter
+  const { alphabet, themeColor } = route.params as ModeSelectScreenRouteParams; // Get the alphabet parameter
 
   const handleAlphabetical = () => {
     // Navigate to LetterScreen, starting at the very first letter (index 0)
     // Pass the selected alphabet along
-    navigation.navigate('LetterList', { alphabet: alphabet, initialIndex: 0 });
+    navigation.navigate('LetterList', { alphabet: alphabet, initialIndex: 0, themeColor });
   };
 
   const handleRandom = () => {
     // Navigate to LetterScreen with a special indicator (-1) to pick a random letter
     // Pass the selected alphabet along
-    navigation.navigate('LetterList', { alphabet: alphabet, initialIndex: -1 });
+    navigation.navigate('LetterList', { alphabet: alphabet, initialIndex: -1, themeColor });
   };
 
   return (
@@ -34,11 +37,11 @@ const ModeSelectScreen: React.FC = () => {
       {/* Original title before the recent change */}
       <Text style={styles.header}>Select Learning Mode for {alphabet.toUpperCase()}</Text>
 
-      <TouchableOpacity style={styles.button} onPress={handleAlphabetical}>
+      <TouchableOpacity style={[styles.button, { backgroundColor: themeColor }]} onPress={handleAlphabetical}>
         <Text style={styles.buttonText}>Alphabetical Order</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={handleRandom}>
+      <TouchableOpacity style={[styles.button, { backgroundColor: themeColor }]} onPress={handleRandom}>
         <Text style={styles.buttonText}>Random Letter</Text>
       </TouchableOpacity>
     </View>
@@ -50,18 +53,19 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#e6f2ff',
+    backgroundColor: '#000',
     padding: 20,
   },
+
   header: {
     fontSize: 26, // Slightly reduced font size to fit alphabet name
     fontWeight: 'bold',
-    color: '#333',
+    color: '#fff',
     marginBottom: 50,
     textAlign: 'center',
   },
+
   button: {
-    backgroundColor: '#007bff',
     paddingVertical: 18,
     paddingHorizontal: 40,
     borderRadius: 10,
@@ -74,11 +78,12 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 7,
   },
+
   buttonText: {
     color: '#fff',
     fontSize: 22,
     fontWeight: 'bold',
-    textAlign: 'center', // This was already present in the previous version I sent
+    textAlign: 'center',
   },
 });
 

@@ -5,23 +5,26 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../App';
 
 // Map internal alphabet keys to their display names in their own script
 const alphabetOptions = [
-  { key: 'cyrillic', label: 'Кириллица', color: '#FF6347' }, // Corrected: Cyrillic in Cyrillic script
-  { key: 'katakana', label: 'カタカナ', color: '#FFD700' }, // Gold
-  { key: 'hiragana', label: 'ひらがना', color: '#6A5ACD' }, // SlateBlue
-  { key: 'armenian', label: 'Հայերեն', color: '#3CB371' }, // MediumSeaGreen
-  { key: 'georgian', label: 'Ქართული', color: '#4169E1' }, // RoyalBlue
-  { key: 'hebrew', label: 'עברית', color: '#BA55D3' },    // MediumPurple (Data will be added later)
+  { key: 'cyrillic', label: 'Кириллица', color: '#FF6347' }, // Cyrillic
+  { key: 'hiragana', label: 'ひらがな', color: '#6A5ACD' }, // SlateBlue
+  { key: 'katakana', label: 'カタカナ', color: '#DC3545' }, // Red
+  { key: 'armenian', label: 'Այբուբեն', color: '#3CB371' }, // Armenian script name
+  { key: 'georgian', label: 'ანბანი', color: '#4169E1' }, // Georgian script name
+  { key: 'hebrew', label: 'אלפבית', color: '#BA55D3' },
+  { key: 'chinese', label: '简体字', color: '#2E9B4E' },
 ];
 
 const AlphabetSelectScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const handleAlphabetSelect = (alphabetKey: string) => {
+  const handleAlphabetSelect = (alphabetKey: string, themeColor: string) => {
     // Navigate to ModeSelectScreen, passing the selected alphabet key
-    navigation.navigate('ModeSelect', { alphabet: alphabetKey });
+    navigation.navigate('ModeSelect', { alphabet: alphabetKey, themeColor });
   };
 
   return (
@@ -32,9 +35,11 @@ const AlphabetSelectScreen: React.FC = () => {
           <TouchableOpacity
             key={option.key}
             style={[styles.button, { backgroundColor: option.color }]}
-            onPress={() => handleAlphabetSelect(option.key)}
+            onPress={() => handleAlphabetSelect(option.key, option.color)}
           >
-            <Text style={styles.buttonText}>{option.label}</Text>
+            <Text style={styles.buttonText} numberOfLines={1}>
+              {option.label}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -51,7 +56,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f8f8f8',
+    backgroundColor: '#000',
     padding: 20,
   },
   header: {
@@ -62,12 +67,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    paddingVertical: 18,
+    paddingVertical: 12,
     paddingHorizontal: 30,
     borderRadius: 12, // Slightly more rounded
-    marginBottom: 20,
+    marginBottom: 14,
     width: '85%', // Make buttons slightly wider
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
@@ -76,7 +83,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 24, // Larger font for readability
+    fontSize: 22, // Larger font for readability
     fontWeight: 'bold',
     textAlign: 'center',
   },

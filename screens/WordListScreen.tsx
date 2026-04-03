@@ -9,6 +9,7 @@ import { allWords } from '../data/words'; // your words.ts data
 type WordListScreenRouteParams = {
   alphabet: string; // e.g., 'armenian', 'cyrillic', 'hebrew'
   letter: string;   // e.g., 'ա', 'А', 'א'
+  themeColor: string;
 };
 
 type WordItem = {
@@ -22,21 +23,13 @@ const WordListScreen: React.FC = () => {
   const navigation = useNavigation();
 
   // Safely destructure parameters, defaulting to empty strings if not provided
-  const { alphabet = '', letter = '' } = (route.params as WordListScreenRouteParams) || {};
+  const { alphabet = '', letter = '', themeColor = '#007bff' } = (route.params as WordListScreenRouteParams) || {};
 
-  // Debug logs to verify received parameters and data presence
-  console.log('WordListScreen received alphabet:', alphabet);
-  console.log('WordListScreen received letter:', letter);
-  console.log('Does allWords contain this alphabet?', Object.prototype.hasOwnProperty.call(allWords, alphabet));
-  if (allWords[alphabet]) {
-    console.log('Does this alphabet contain the letter?', Object.prototype.hasOwnProperty.call(allWords[alphabet], letter));
-  } else {
-    console.log(`allWords[${alphabet}] is undefined or null.`);
-  }
+  const wordsData = allWords as Record<string, Record<string, WordItem[]>>;
 
   // Safely access the words array from the imported allWords data structure
   // Uses optional chaining (?.) and nullish coalescing (??) for robustness
-  const wordsForLetter: WordItem[] = allWords[alphabet]?.[letter] ?? [];
+  const wordsForLetter: WordItem[] = wordsData[alphabet]?.[letter] ?? [];
 
   // Set the header title dynamically based on the received parameters
   React.useLayoutEffect(() => {
@@ -58,8 +51,8 @@ const WordListScreen: React.FC = () => {
 
   // Render function for each word item in the FlatList
   const renderWordItem = ({ item }: { item: WordItem }) => (
-    <View style={styles.wordItem}>
-      <Text style={styles.wordText}>{item.word}</Text>
+    <View style={[styles.wordItem, { borderColor: themeColor }]}>
+      <Text style={[styles.wordText, { color: themeColor }]}>{item.word}</Text>
       <Text style={styles.pronunciationText}>({item.pronunciation})</Text>
       <Text style={styles.definitionText}>{item.definition}</Text>
     </View>
@@ -87,17 +80,21 @@ const WordListScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e6f2ff',
-    padding: 10,
+    backgroundColor: '#000',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   listContent: {
+    paddingTop: 6,
     paddingBottom: 20,
   },
   wordItem: {
-    backgroundColor: '#ffffff',
-    padding: 15,
+    backgroundColor: '#111',
+    padding: 18,
     borderRadius: 8,
     marginBottom: 10,
+    borderWidth: 1,
+    width: '100%',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -105,24 +102,24 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   wordText: {
-    fontSize: 24,
+    fontSize: 32,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#fff',
     marginBottom: 5,
   },
   pronunciationText: {
-    fontSize: 16,
+    fontSize: 20,
     fontStyle: 'italic',
-    color: '#666',
+    color: '#cfcfcf',
     marginBottom: 5,
   },
   definitionText: {
-    fontSize: 18,
-    color: '#444',
+    fontSize: 22,
+    color: '#e5e5e5',
   },
   noWordsText: {
     fontSize: 20,
-    color: '#666',
+    color: '#cfcfcf',
     textAlign: 'center',
     marginTop: 50,
   },
